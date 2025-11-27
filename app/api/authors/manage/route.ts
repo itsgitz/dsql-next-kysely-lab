@@ -1,4 +1,4 @@
-import { db } from "@/libs/database";
+import { db, schemaName } from "@/libs/database";
 
 export async function POST(request: Request) {
   try {
@@ -13,6 +13,7 @@ export async function POST(request: Request) {
     }
 
     const author = await db
+      .withSchema(schemaName)
       .insertInto("authors")
       .values({ name })
       .returningAll()
@@ -41,6 +42,7 @@ export async function PUT(request: Request) {
     }
 
     const author = await db
+      .withSchema(schemaName)
       .updateTable("authors")
       .set({
         name,
@@ -77,6 +79,7 @@ export async function DELETE(request: Request) {
     }
 
     const author = await db
+      .withSchema(schemaName)
       .deleteFrom("authors")
       .where("id", "=", id)
       .returningAll()

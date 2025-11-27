@@ -1,4 +1,4 @@
-import { db } from "@/libs/database";
+import { db, schemaName } from "@/libs/database";
 
 export async function POST(request: Request) {
   try {
@@ -8,11 +8,12 @@ export async function POST(request: Request) {
     if (!title || !slug || !content) {
       return Response.json(
         { error: "Missing required fields: title, slug, content" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     const post = await db
+      .withSchema(schemaName)
       .insertInto("posts")
       .values({
         title,
@@ -27,10 +28,7 @@ export async function POST(request: Request) {
     return Response.json(post, { status: 201 });
   } catch (error) {
     console.error("Error creating post:", error);
-    return Response.json(
-      { error: "Failed to create post" },
-      { status: 500 }
-    );
+    return Response.json({ error: "Failed to create post" }, { status: 500 });
   }
 }
 
@@ -42,7 +40,7 @@ export async function PUT(request: Request) {
     if (!id) {
       return Response.json(
         { error: "Missing required field: id" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -55,6 +53,7 @@ export async function PUT(request: Request) {
     updateData.updated = new Date().toISOString();
 
     const post = await db
+      .withSchema(schemaName)
       .updateTable("posts")
       .set(updateData)
       .where("id", "=", id)
@@ -68,10 +67,7 @@ export async function PUT(request: Request) {
     return Response.json(post);
   } catch (error) {
     console.error("Error updating post:", error);
-    return Response.json(
-      { error: "Failed to update post" },
-      { status: 500 }
-    );
+    return Response.json({ error: "Failed to update post" }, { status: 500 });
   }
 }
 
@@ -83,11 +79,12 @@ export async function DELETE(request: Request) {
     if (!id) {
       return Response.json(
         { error: "Missing required field: id" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
     const post = await db
+      .withSchema(schemaName)
       .deleteFrom("posts")
       .where("id", "=", id)
       .returningAll()
@@ -100,9 +97,6 @@ export async function DELETE(request: Request) {
     return Response.json({ message: "Post deleted successfully" });
   } catch (error) {
     console.error("Error deleting post:", error);
-    return Response.json(
-      { error: "Failed to delete post" },
-      { status: 500 }
-    );
+    return Response.json({ error: "Failed to delete post" }, { status: 500 });
   }
 }

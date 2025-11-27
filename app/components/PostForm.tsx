@@ -72,9 +72,19 @@ export function PostForm({ initialData, isEditing = false }: PostFormProps) {
       const body = isEditing
         ? {
             id: initialData?.id,
-            ...formData,
+            title: formData.title,
+            slug: formData.slug,
+            content: formData.content,
+            excerpt: formData.excerpt,
+            author_id: formData.authorId || null,
           }
-        : formData;
+        : {
+            title: formData.title,
+            slug: formData.slug,
+            content: formData.content,
+            excerpt: formData.excerpt,
+            author_id: formData.authorId || null,
+          };
 
       const response = await fetch("/api/posts/manage", {
         method,

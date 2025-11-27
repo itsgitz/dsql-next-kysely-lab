@@ -1,8 +1,9 @@
-import { db } from "@/libs/database";
+import { db, schemaName } from "@/libs/database";
 
 export async function GET() {
   try {
     const authors = await db
+      .withSchema(schemaName)
       .selectFrom("authors")
       .selectAll()
       .orderBy("created", "desc")

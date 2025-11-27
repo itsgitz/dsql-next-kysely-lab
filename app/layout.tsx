@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Blog | Next.js + Drizzle",
+  title: "Blog | Next.js + Kysely",
   description: "A simple blog application with Next.js and Drizzle ORM",
 };
 
