@@ -1,6 +1,4 @@
-import { db } from "@/db";
-import { authorsTable } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { db } from "@/libs/database";
 
 export async function POST(request: Request) {
   try {
@@ -15,11 +13,12 @@ export async function POST(request: Request) {
     }
 
     const author = await db
-      .insert(authorsTable)
+      .insertInto("authors")
       .values({ name })
-      .returning();
+      .returningAll()
+      .executeTakeFirst();
 
-    return Response.json(author[0], { status: 201 });
+    return Response.json(author, { status: 201 });
   } catch (error) {
     console.error("Error creating author:", error);
     return Response.json(
@@ -42,19 +41,20 @@ export async function PUT(request: Request) {
     }
 
     const author = await db
-      .update(authorsTable)
+      .updateTable("authors")
       .set({
         name,
-        updated: new Date(),
+        updated: new Date().toISOString(),
       })
-      .where(eq(authorsTable.id, id))
-      .returning();
+      .where("id", "=", id)
+      .returningAll()
+      .executeTakeFirst();
 
-    if (!author.length) {
+    if (!author) {
       return Response.json({ error: "Author not found" }, { status: 404 });
     }
 
-    return Response.json(author[0]);
+    return Response.json(author);
   } catch (error) {
     console.error("Error updating author:", error);
     return Response.json(
@@ -77,11 +77,12 @@ export async function DELETE(request: Request) {
     }
 
     const author = await db
-      .delete(authorsTable)
-      .where(eq(authorsTable.id, id))
-      .returning();
+      .deleteFrom("authors")
+      .where("id", "=", id)
+      .returningAll()
+      .executeTakeFirst();
 
-    if (!author.length) {
+    if (!author) {
       return Response.json({ error: "Author not found" }, { status: 404 });
     }
 

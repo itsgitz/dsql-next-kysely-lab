@@ -1,22 +1,21 @@
-import { db } from "@/db";
-import { postsTable, authorsTable } from "@/db/schema";
-import { desc, sql } from "drizzle-orm";
+import { db } from "@/libs/database";
 
 export async function GET() {
   try {
     const posts = await db
-      .select({
-        id: postsTable.id,
-        title: postsTable.title,
-        slug: postsTable.slug,
-        excerpt: postsTable.excerpt,
-        published: postsTable.published,
-        authorId: postsTable.authorId,
-        authorName: authorsTable.name,
-      })
-      .from(postsTable)
-      .leftJoin(authorsTable, sql`${postsTable.authorId} = ${authorsTable.id}`)
-      .orderBy(desc(postsTable.published));
+      .selectFrom("posts")
+      .innerJoin("authors", "authors.id", "posts.author_id")
+      .select([
+        "posts.id",
+        "posts.title",
+        "posts.slug",
+        "posts.excerpt",
+        "posts.published",
+        "posts.author_id",
+        "authors.name as author_name",
+      ])
+      .orderBy("posts.published", "desc")
+      .execute();
 
     return Response.json(posts);
   } catch (error) {

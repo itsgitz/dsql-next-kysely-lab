@@ -1,11 +1,9 @@
-import { db } from "@/db";
-import { postsTable } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { db } from "@/libs/database";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { title, slug, content, excerpt, authorId } = body;
+    const { title, slug, content, excerpt, author_id } = body;
 
     if (!title || !slug || !content) {
       return Response.json(
@@ -15,17 +13,18 @@ export async function POST(request: Request) {
     }
 
     const post = await db
-      .insert(postsTable)
+      .insertInto("posts")
       .values({
         title,
         slug,
         content,
         excerpt: excerpt || null,
-        authorId: authorId || null,
+        author_id: author_id || null,
       })
-      .returning();
+      .returningAll()
+      .executeTakeFirst();
 
-    return Response.json(post[0], { status: 201 });
+    return Response.json(post, { status: 201 });
   } catch (error) {
     console.error("Error creating post:", error);
     return Response.json(
@@ -38,7 +37,7 @@ export async function POST(request: Request) {
 export async function PUT(request: Request) {
   try {
     const body = await request.json();
-    const { id, title, slug, content, excerpt, authorId } = body;
+    const { id, title, slug, content, excerpt, author_id } = body;
 
     if (!id) {
       return Response.json(
@@ -47,24 +46,26 @@ export async function PUT(request: Request) {
       );
     }
 
-    const post = await db
-      .update(postsTable)
-      .set({
-        title: title || undefined,
-        slug: slug || undefined,
-        content: content || undefined,
-        excerpt: excerpt !== undefined ? excerpt : undefined,
-        authorId: authorId !== undefined ? authorId : undefined,
-        updated: new Date(),
-      })
-      .where(eq(postsTable.id, id))
-      .returning();
+    const updateData: Record<string, any> = {};
+    if (title !== undefined) updateData.title = title;
+    if (slug !== undefined) updateData.slug = slug;
+    if (content !== undefined) updateData.content = content;
+    if (excerpt !== undefined) updateData.excerpt = excerpt;
+    if (author_id !== undefined) updateData.author_id = author_id;
+    updateData.updated = new Date().toISOString();
 
-    if (!post.length) {
+    const post = await db
+      .updateTable("posts")
+      .set(updateData)
+      .where("id", "=", id)
+      .returningAll()
+      .executeTakeFirst();
+
+    if (!post) {
       return Response.json({ error: "Post not found" }, { status: 404 });
     }
 
-    return Response.json(post[0]);
+    return Response.json(post);
   } catch (error) {
     console.error("Error updating post:", error);
     return Response.json(
@@ -87,11 +88,12 @@ export async function DELETE(request: Request) {
     }
 
     const post = await db
-      .delete(postsTable)
-      .where(eq(postsTable.id, id))
-      .returning();
+      .deleteFrom("posts")
+      .where("id", "=", id)
+      .returningAll()
+      .executeTakeFirst();
 
-    if (!post.length) {
+    if (!post) {
       return Response.json({ error: "Post not found" }, { status: 404 });
     }
 

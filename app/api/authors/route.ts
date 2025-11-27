@@ -1,13 +1,12 @@
-import { db } from "@/db";
-import { authorsTable } from "@/db/schema";
-import { desc } from "drizzle-orm";
+import { db } from "@/libs/database";
 
 export async function GET() {
   try {
     const authors = await db
-      .select()
-      .from(authorsTable)
-      .orderBy(desc(authorsTable.created));
+      .selectFrom("authors")
+      .selectAll()
+      .orderBy("created", "desc")
+      .execute();
 
     return Response.json(authors);
   } catch (error) {

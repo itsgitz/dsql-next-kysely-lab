@@ -1,21 +1,7 @@
-// scripts/migrate.ts
-import { migrate } from "drizzle-orm/node-postgres/migrator";
-import { db, pool } from "@/db";
+import { migrator } from "@/libs/umzug";
 
-async function runMigrations() {
-    await pool.connect();
-
-    try {
-        // 3. Initialize Drizzle and run migrations
-
-        await migrate(db, {
-            migrationsFolder: "../db/drizzle",
-        });
-
-        console.log("Migrations completed successfully");
-    } finally {
-        await pool.end();
-    }
+async function main() {
+  await migrator.runAsCLI();
 }
 
-runMigrations().catch(console.error);
+main();
