@@ -1,5 +1,0 @@
-[
-  "1_create_schema.sql",
-  "2_create_authors_table.sql",
-  "3_create_posts_table.sql"
-]
