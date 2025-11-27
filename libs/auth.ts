@@ -8,7 +8,6 @@ export async function generateToken() {
   try {
     // Use `getDbConnectAuthToken` if you are _not_ logging in as the `admin` user
     const token = await signer.getDbConnectAdminAuthToken();
-    console.log(token);
     return token;
   } catch (error) {
     console.error("Failed to generate token: ", error);

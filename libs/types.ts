@@ -7,9 +7,19 @@ import {
 } from "kysely";
 
 export interface Database {
+  migrations: Migrations;
   authors: AuthorsTable;
   posts: PostsTable;
 }
+
+export interface Migrations {
+  name: string;
+  executed_at: ColumnType<Date, string | undefined, never>;
+}
+
+export type Migration = Selectable<Migrations>;
+export type NewMigration = Insertable<Migrations>;
+export type MigrationUpdate = Updateable<Migrations>;
 
 export interface AuthorsTable {
   id: Generated<string>;
